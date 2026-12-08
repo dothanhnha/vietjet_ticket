@@ -1,0 +1,12 @@
+{
+  "name": "vietjet-telegram-bot",
+  "version": "1.0.0",
+  "description": "Tự động săn vé VietjetAir 24/7 trên GitHub Actions và bắn thông báo về Telegram",
+  "main": "check.js",
+  "scripts": {
+    "check": "node check.js"
+  },
+  "dependencies": {
+    "playwright-core": "^1.50.0"
+  }
+}

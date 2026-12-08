@@ -1,0 +1,53 @@
+name: Vietjet Săn Vé Telegram
+
+on:
+  schedule:
+    # Tự động chạy mỗi 10 phút (có thể đổi thành */5 * * * * nếu muốn 5 phút/lần)
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+    inputs:
+      from:
+        description: 'Sân bay đi (VD: SGN, HAN, DAD...)'
+        required: false
+      to:
+        description: 'Sân bay đến (VD: VCL, PQC, CXR...)'
+        required: false
+      date:
+        description: 'Ngày đi (YYYY-MM-DD, VD: 2027-02-02)'
+        required: false
+      threshold:
+        description: 'Giá ngưỡng VND / 1 vé cơ bản (VD: 3500000)'
+        required: false
+      force_notify:
+        description: 'Gửi tin nhắn Telegram kể cả chưa có vé rẻ (dùng để test)'
+        type: boolean
+        default: true
+
+jobs:
+  check-price:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm install --omit=dev
+
+      - name: Check VietjetAir prices & notify Telegram
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          VJ_FROM: ${{ inputs.from || vars.VJ_FROM }}
+          VJ_TO: ${{ inputs.to || vars.VJ_TO }}
+          VJ_DATE: ${{ inputs.date || vars.VJ_DATE }}
+          VJ_THRESHOLD: ${{ inputs.threshold || vars.VJ_THRESHOLD }}
+          FORCE_NOTIFY: ${{ inputs.force_notify || 'false' }}
+        run: node check.js
